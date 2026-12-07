@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ওষুধ ট্র্যাকার | ডাঃ তৌহিদা নূর (প্রেসক্রিপশন)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans Bengali & Hind Siliguri for crisp Bengali numerals like '১' -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    body {
+      font-family: 'Noto Sans Bengali', 'Hind Siliguri', 'SolaimanLipi', system-ui, -apple-system, sans-serif;
+      background-color: #f3f7f6;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .bn-num {
+      font-family: 'Noto Sans Bengali', 'Hind Siliguri', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      line-height: 1.35;
+      display: inline-block;
+    }
+    /* Custom scrollbar for date strip */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pulse-soft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+    .animate-pulse-soft {
+      animation: pulse-soft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-20">
+
+  <!-- Top Header -->
+  <header class="bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center text-xl shadow-inner">
+          <i class="fa-solid fa-pills"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold leading-tight">আমার ওষুধ ট্র্যাকার</h1>
+          <p class="text-xs text-teal-100">ডাঃ তৌহিদা নূর • প্রেসক্রিপশন: ০৬/১২/২০২৬</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openBackupModal()" title="ব্যাকআপ ও রিসেট" class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 transition text-sm flex items-center gap-1.5">
+          <i class="fa-solid fa-gear"></i>
+          <span class="hidden sm:inline text-xs font-medium">সেটিংস</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-3xl mx-auto px-4 pt-4 space-y-5">
+
+    <!-- Follow-up & Quick Summary Banner -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <!-- Follow-up Card -->
+      <div class="bg-white rounded-2xl p-4 border border-teal-100 shadow-sm flex items-center justify-between">
+        <div>
+          <span class="inline-flex items-center gap-1 text-xs font-semibold text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-full mb-1">
+            <i class="fa-regular fa-calendar-check"></i> পরবর্তী ফলো-আপ (১ মাস পর)
+          </span>
+          <h2 class="text-base font-bold text-slate-900">৬ জানুয়ারি ২০২৭</h2>
+          <p class="text-xs text-slate-600 mt-0.5" id="followupCountdownText">বাকি আছে ৩০ দিন</p>
+        </div>
+        <div class="w-14 h-14 rounded-2xl bg-teal-50 text-teal-800 flex flex-col items-center justify-center border border-teal-200">
+          <span class="text-xl font-bold leading-tight bn-num" id="followupDaysBadge">৩০</span>
+          <span class="text-[11px] font-semibold text-teal-700">দিন বাকি</span>
+        </div>
+      </div>
+
+      <!-- Today's Completion Card -->
+      <div class="bg-white rounded-2xl p-4 border border-emerald-100 shadow-sm flex items-center justify-between">
+        <div class="w-full pr-3">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full" id="selectedDateBadge">
+              আজকের অগ্রগতি
+            </span>
+            <span class="text-xs font-bold text-emerald-800 bn-num" id="dailyPercentText">০%</span>
+          </div>
+          <h2 class="text-base font-bold text-slate-900" id="dailyDoseCountText">০ / ৯ ডোজ সম্পন্ন</h2>
+          <div class="w-full bg-slate-100 h-2.5 rounded-full mt-2 overflow-hidden">
+            <div id="dailyProgressBar" class="bg-emerald-500 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Doxin 1-Hour Sleep Timer Banner -->
+    <section id="doxinTimerCard" class="bg-amber-50 border border-amber-200 rounded-2xl p-4 shadow-sm transition-all">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 mt-0.5">
+            <i class="fa-solid fa-hourglass-half text-lg"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-amber-950">ডক্সিন (Doxin) ঘুমানোর সতর্কতা টাইমার</h3>
+            <p class="text-xs text-amber-900 mt-0.5 leading-relaxed" id="timerStatusDesc">
+              রাতের <strong>Cap. Doxin 100 mg</strong> ভরা পেটে <span class="bn-num">১</span> গ্লাস পানি দিয়ে খাওয়ার পর অন্তত <span class="bn-num">১</span> ঘণ্টা পর ঘুমাতে যাবেন।
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+          <div id="timerDisplay" class="hidden px-3 py-1.5 rounded-xl bg-amber-900 text-amber-50 font-mono text-base font-bold tracking-wider">
+            60:00
+          </div>
+          <button id="startTimerBtn" onclick="toggleDoxinTimer()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-play"></i>
+            <span><span class="bn-num">১</span> ঘণ্টার টাইমার</span>
+          </button>
+          <button id="resetTimerBtn" onclick="resetDoxinTimer()" class="hidden p-2 rounded-xl bg-amber-200/70 hover:bg-amber-200 text-amber-950 text-xs font-semibold transition" title="টাইমার বন্ধ করুন">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Date Selector Strip -->
+    <section class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+      <div class="flex items-center justify-between mb-2.5 px-1">
+        <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+          <i class="fa-regular fa-calendar text-teal-600"></i> তারিখ নির্বাচন করুন (কোর্স শুরু: <span class="bn-num">৭</span> ডিসেম্বর ২০২৬)
+        </span>
+        <button onclick="selectToday()" class="text-xs font-semibold text-teal-700 hover:text-teal-800 underline">
+          আজকে যান
+        </button>
+      </div>
+      <div id="dateStrip" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- Date buttons injected via JS -->
+      </div>
+    </section>
+
+    <!-- Navigation Tabs: Daily Checklist vs Course Overview -->
+    <div class="flex bg-slate-200/70 p-1 rounded-2xl">
+      <button id="tabDailyBtn" onclick="switchTab('daily')" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold bg-white text-teal-700 shadow-sm transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-list-check"></i> প্রতিদিনের ডোজ চেকলিস্ট
+      </button>
+      <button id="tabSummaryBtn" onclick="switchTab('summary')" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-800 transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-chart-pie"></i> কয়দিন খাওয়া হলো (রিপোর্ট)
+      </button>
+    </div>
+
+    <!-- TAB 1: Daily Checklist View -->
+    <section id="dailyView" class="space-y-4">
+      <!-- Medicine Cards injected here -->
+      <div id="medicineListContainer" class="space-y-3.5"></div>
+
+      <!-- Doctor's General Advices Card -->
+      <div class="bg-teal-50/80 border border-teal-200/80 rounded-2xl p-4 mt-4">
+        <h3 class="text-sm font-bold text-teal-900 flex items-center gap-2 mb-2">
+          <i class="fa-solid fa-user-doctor text-teal-700"></i> ডাক্তারের সাধারণ পরামর্শ (Advices)
+        </h3>
+        <ul class="space-y-1.5 text-xs sm:text-sm text-teal-800">
+          <li class="flex items-center gap-2">
+            <i class="fa-solid fa-circle-check text-teal-600 text-xs"></i>
+            <span><strong>ঘামা কাপড় গায়ে রাখবেন না</strong> (ঘাম জমে ছত্রাক ও ব্রণ বাড়তে পারে)।</span>
+          </li>
+          <li class="flex items-center gap-2">
+            <i class="fa-solid fa-circle-check text-teal-600 text-xs"></i>
+            <span>নিয়মিত <strong>সাবান দিয়ে গোসল করবেন</strong> এবং শরীর পরিষ্কার ও শুষ্ক রাখবেন।</span>
+          </li>
+          <li class="flex items-center gap-2">
+            <i class="fa-solid fa-circle-info text-teal-600 text-xs"></i>
+            <span><strong>Benoxiclin Gel</strong> বালিশের কভার বা কাপড়ের রঙ হালকা করতে পারে, তাই শুকানোর পর বিছানায় যাবেন।</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- TAB 2: Course Progress & Days Report View -->
+    <section id="summaryView" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <h3 class="text-base font-bold text-slate-800 mb-1">ওষুধের কোর্স ও দিন গণনা</h3>
+        <p class="text-xs text-slate-500 mb-4">প্রতিটি ওষুধ কয়দিন ব্যবহার করা হয়েছে এবং মোট কতটি ডোজ সম্পন্ন হয়েছে তার বিস্তারিত হিসাব:</p>
+        <div id="courseSummaryContainer" class="space-y-4">
+          <!-- Summary progress cards injected here -->
+        </div>
+      </div>
+
+      <!-- History Log Table -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <h3 class="text-base font-bold text-slate-800 mb-3">তারিখ অনুযায়ী লগ ইতিহাস</h3>
+        <div id="historyLogContainer" class="space-y-2 max-h-80 overflow-y-auto pr-1">
+          <!-- History rows injected here -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toastNotification" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 z-50">
+    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toastMessage">সংরক্ষণ করা হয়েছে</span>
+  </div>
+
+  <!-- Settings / Backup / Reset Modal -->
+  <div id="backupModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-database text-teal-600"></i> ডেটা ব্যাকআপ ও রিসেট
+        </h3>
+        <button onclick="closeBackupModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        আপনার সব তথ্য আপনার ব্রাউজারে নিরাপদে সংরক্ষিত থাকে। চাইলে নিচের বাটন থেকে ব্যাকআপ কপি করতে পারেন অথবা নতুন করে শুরু করতে পারেন।
+      </p>
+      <div class="space-y-2.5">
+        <button onclick="copyBackupData()" class="w-full py-2.5 px-4 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 font-semibold text-xs flex items-center justify-center gap-2 border border-teal-200 transition">
+          <i class="fa-solid fa-copy"></i> ব্যাকআপ ডেটা কপি করুন (Clipboard)
+        </button>
+        <div class="pt-2 border-t border-slate-100">
+          <div id="resetConfirmArea">
+            <button onclick="showResetConfirm()" class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs flex items-center justify-center gap-2 border border-rose-200 transition">
+              <i class="fa-solid fa-trash-can"></i> সব তথ্য রিসেট করুন (৭ ডিসেম্বরের অবস্থায় ফিরুন)
+            </button>
+          </div>
+          <div id="resetActionArea" class="hidden bg-rose-50 p-3 rounded-xl border border-rose-200 space-y-2">
+            <p class="text-xs font-semibold text-rose-800 text-center">আপনি কি নিশ্চিত? এতে বর্তমান সব টিক মুছে যাবে এবং আজ (<span class="bn-num">৭</span> ডিসেম্বর) থেকে নতুন করে শুরু হবে।</p>
+            <div class="flex gap-2">
+              <button onclick="performFullReset()" class="flex-1 py-2 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700">হ্যাঁ, রিসেট করুন</button>
+              <button onclick="hideResetConfirm()" class="flex-1 py-2 rounded-lg bg-white text-slate-700 text-xs font-semibold border border-slate-200">বাতিল</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PRESCRIPTION CONFIGURATION & MEDICATION METADATA
+    // =========================================================================
+    const START_DATE_STR = '2026-12-07'; // Start fresh from Today: 07/12/2026
+    const FOLLOWUP_DATE_STR = '2027-01-06'; // 1 month (30 days) later: 06/01/2027
+    const TOTAL_COURSE_DAYS = 30;
+    const STORAGE_KEY = 'tauhida_nur_rx_tracker_v2';
+
+    // Convert English digits to Bangla digits
+    const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+    function toBn(num) {
+      return String(num).replace(/\d/g, d => bnDigits[d]);
+    }
+    function toBnSpan(num) {
+      return `<span class="bn-num">${toBn(num)}</span>`;
+    }
+
+    const bnMonths = [
+      'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
+      'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'
+    ];
+    const bnDaysShort = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'];
+
+    // Detailed list of 7 prescribed items
+    const MEDICINES = [
+      {
+        id: 'doxin',
+        name: 'Cap. Doxin 100 mg',
+        type: 'ক্যাপসুল (অ্যান্টিবায়োটিক)',
+        purpose: 'ব্রণ ও ত্বকের প্রদাহ কমানোর জন্য',
+        icon: 'fa-capsules',
+        scheduleText: 'সকালে ১টি ও রাতে ১টি — ৩০ দিন',
+        instruction: 'ভরা পেটে ১ গ্লাস পানি সহ খাবেন। ওষুধ খাওয়ার ১ ঘণ্টা পর ঘুমাতে যাবেন।',
+        totalDays: 30,
+        dosesPerDay: 2,
+        slots: [
+          { key: 'morning', label: 'সকাল (ভরা পেটে)' },
+          { key: 'night', label: 'রাত (ভরা পেটে)' }
+        ]
+      },
+      {
+        id: 'itranova',
+        name: 'Cap. Itra Nova 65',
+        type: 'ক্যাপসুল (অ্যান্টি-ফাঙ্গাল)',
+        purpose: 'পিঠ ও বুকের ছত্রাকজনিত সংক্রমণ দূর করতে',
+        icon: 'fa-pills',
+        scheduleText: 'সকালে ১টি ও রাতে ১টি — ৭ দিন',
+        instruction: 'ভরা পেটে খাবারের পর খাবেন। এটি শুধুমাত্র ১ সপ্তাহের (৭ দিন) কোর্স।',
+        totalDays: 7,
+        dosesPerDay: 2,
+        slots: [
+          { key: 'morning', label: 'সকাল (ভরা পেটে)' },
+          { key: 'night', label: 'রাত (ভরা পেটে)' }
+        ]
+      },
+      {
+        id: 'oxigel',
+        name: 'Oxigel Wash 50gm/5ml',
+        type: 'ফেসওয়াশ জেল',
+        purpose: 'ত্বকের তেল ও ব্রণের জীবাণু পরিষ্কার রাখতে',
+        icon: 'fa-pump-soap',
+        scheduleText: 'সকালে ও রাতে মুখ ধোবেন — ৩০ দিন',
+        instruction: 'হালকাভাবে মুখে লাগিয়ে পানি দিয়ে ধুয়ে ফেলবেন।',
+        totalDays: 30,
+        dosesPerDay: 2,
+        slots: [
+          { key: 'morning', label: 'সকাল (মুখ ধোয়া)' },
+          { key: 'night', label: 'রাত (মুখ ধোয়া)' }
+        ]
+      },
+      {
+        id: 'benoxiclin',
+        name: 'Benoxiclin Gel',
+        type: 'ব্রণের জেল',
+        purpose: 'মুখের ব্রণ ও দানা শুকাতে',
+        icon: 'fa-wand-magic-sparkles',
+        scheduleText: 'রাতে ১ বার মুখে — ৩০ দিন',
+        instruction: 'রাতে মুখ ধোয়ার পর শুধুমাত্র ব্রণের আক্রান্ত স্থানে পাতলা করে লাগাবেন (চোখ ও ঠোঁট বাঁচিয়ে)।',
+        totalDays: 30,
+        dosesPerDay: 1,
+        slots: [
+          { key: 'night', label: 'রাত (আক্রান্ত স্থানে)' }
+        ]
+      },
+      {
+        id: 'sulderm',
+        name: 'Sulderm Cream',
+        type: 'অ্যান্টি-ফাঙ্গাল ক্রিম',
+        purpose: 'পিঠ ও বুকের খুশকির মতো ছোপ দূর করতে',
+        icon: 'fa-hand-holding-droplet',
+        scheduleText: 'গোসলের পর ও রাতে — ৩০ দিন',
+        instruction: 'গোসলের পর এবং রাতে শরীরের (পিঠ ও বুকের) আক্রান্ত স্থানে লাগাবেন।',
+        totalDays: 30,
+        dosesPerDay: 2,
+        slots: [
+          { key: 'morning', label: 'গোসলের পর' },
+          { key: 'night', label: 'রাত' }
+        ]
+      },
+      {
+        id: 'prosalic',
+        name: 'Prosalic Lotion',
+        type: 'স্ক্যাল্প লোশন',
+        purpose: 'মাথার ত্বকের শক্ত খুশকি ও চুলকানি কমাতে',
+        icon: 'fa-droplet',
+        scheduleText: 'রাতে ১ বার মাথার তালুতে — ৩০ দিন',
+        instruction: 'রাতে ১ বার মাথার তালুতে ১০টি চাপ (১০ ফোঁটা) দিয়ে আঙুলের ডগা দিয়ে মালিশ করবেন।',
+        totalDays: 30,
+        dosesPerDay: 1,
+        slots: [
+          { key: 'night', label: 'রাত (১০ ফোঁটা মালিশ)' }
+        ]
+      },
+      {
+        id: 'roxider',
+        name: 'Roxider Shampoo',
+        type: 'মেডিকেটেড শ্যাম্পু',
+        purpose: 'মাথার ত্বকের ছত্রাক ও খুশকি নিয়ন্ত্রণে রাখতে',
+        icon: 'fa-bottle-droplet',
+        scheduleText: 'সপ্তাহে ২ দিন মাথায় ব্যবহার — ৩০ দিন',
+        instruction: 'সপ্তাহে ২ দিন মাথায় লাগিয়ে ৩-৫ মিনিট রেখে ধুয়ে গোসল করবেন (যেমন: সোম ও বৃহঃ বা শনি ও মঙ্গল)।',
+        totalDays: 30,
+        isWeekly: true,
+        targetWeeklyDoses: 8, // ~2 times/week for 30 days
+        dosesPerDay: 1,
+        slots: [
+          { key: 'bath', label: 'আজ ব্যবহার করেছি (গোসলের সময়)' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT (CLEAN START FROM DEC 7, 2026)
+    // =========================================================================
+    function getLocalTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      const today = `${y}-${m}-${d}`;
+      if (today < START_DATE_STR) return START_DATE_STR;
+      return today;
+    }
+
+    let state = {
+      selectedDate: getLocalTodayStr(),
+      logs: {},
+      timerEndTimestamp: null
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state.logs = parsed.logs || {};
+          state.timerEndTimestamp = parsed.timerEndTimestamp || null;
+        } else {
+          // Clean start from today (Dec 7, 2026) with 0 completed doses
+          state.logs = {};
+          saveState();
+        }
+      } catch (e) {
+        console.error('Failed to load state:', e);
+        state.logs = {};
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          logs: state.logs,
+          timerEndTimestamp: state.timerEndTimestamp
+        }));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    // =========================================================================
+    // 3. DATE HELPERS
+    // =========================================================================
+    function parseDate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatDateStr(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getDayNumberFromStart(dateStr) {
+      const start = parseDate(START_DATE_STR);
+      const curr = parseDate(dateStr);
+      const diffTime = curr - start;
+      return Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1; // Day 1 = Dec 6, 2026
+    }
+
+    function formatBnDateFull(dateStr) {
+      const d = parseDate(dateStr);
+      return `${toBn(d.getDate())} ${bnMonths[d.getMonth()]} ${toBn(d.getFullYear())}`;
+    }
+
+    function generateCourseDates() {
+      const dates = [];
+      const start = parseDate(START_DATE_STR);
+      for (let i = 0; i < 31; i++) {
+        const d = new Date(start);
+        d.setDate(start.getDate() + i);
+        dates.push(formatDateStr(d));
+      }
+      return dates;
+    }
+
+    // Wrap standalone Bengali numerals in a high-contrast span so '১' is always crisp
+    function styleBnNumbers(text) {
+      return String(text).replace(/[০-৯]+/g, match => `<span class="bn-num">${match}</span>`);
+    }
+
+    // =========================================================================
+    // 4. CORE CALCULATIONS (DAYS COMPLETED & DOSES)
+    // =========================================================================
+    function getMedicineStats(med) {
+      let totalDosesTaken = 0;
+      let daysWithAtLeastOneDose = 0;
+      let fullDaysCompleted = 0;
+
+      Object.keys(state.logs).forEach(dateStr => {
+        const medLog = state.logs[dateStr]?.[med.id];
+        if (!medLog) return;
+
+        let takenToday = 0;
+        med.slots.forEach(slot => {
+          if (medLog[slot.key]) takenToday++;
+        });
+
+        if (takenToday > 0) {
+          totalDosesTaken += takenToday;
+          daysWithAtLeastOneDose++;
+          if (takenToday >= med.slots.length) {
+            fullDaysCompleted++;
+          }
+        }
+      });
+
+      const totalTargetDoses = med.isWeekly ? med.targetWeeklyDoses : (med.totalDays * med.dosesPerDay);
+      const percent = Math.min(100, Math.round((totalDosesTaken / totalTargetDoses) * 100));
+
+      return {
+        totalDosesTaken,
+        totalTargetDoses,
+        daysWithAtLeastOneDose,
+        fullDaysCompleted,
+        percent
+      };
+    }
+
+    function isDoseChecked(dateStr, medId, slotKey) {
+      return Boolean(state.logs?.[dateStr]?.[medId]?.[slotKey]);
+    }
+
+    function toggleDose(medId, slotKey) {
+      const dateStr = state.selectedDate;
+      if (!state.logs[dateStr]) state.logs[dateStr] = {};
+      if (!state.logs[dateStr][medId]) state.logs[dateStr][medId] = {};
+
+      const newVal = !state.logs[dateStr][medId][slotKey];
+      state.logs[dateStr][medId][slotKey] = newVal;
+
+      saveState();
+      renderAll();
+
+      const med = MEDICINES.find(m => m.id === medId);
+      if (newVal) {
+        showToast(`${med.name} সম্পন্ন হিসেবে চিহ্নিত হয়েছে`);
+        // Suggest starting 1-hour timer if Doxin night dose is checked for today
+        if (medId === 'doxin' && slotKey === 'night' && dateStr === getLocalTodayStr() && !state.timerEndTimestamp) {
+          showToast('ডক্সিন খেয়েছেন! ঘুমানোর ১ ঘণ্টার টাইমার চালু করতে পারেন।');
+        }
+      } else {
+        showToast(`${med.name} আনচেক করা হয়েছে`);
+      }
+    }
+
+    // =========================================================================
+    // 5. UI RENDERING
+    // =========================================================================
+    function renderDateStrip() {
+      const container = document.getElementById('dateStrip');
+      const dates = generateCourseDates();
+      const todayStr = getLocalTodayStr();
+
+      container.innerHTML = dates.map(dateStr => {
+        const d = parseDate(dateStr);
+        const dayNum = getDayNumberFromStart(dateStr);
+        const isSelected = dateStr === state.selectedDate;
+        const isToday = dateStr === todayStr;
+
+        // Check if any dose logged on this date
+        const dayLogs = state.logs[dateStr] || {};
+        let hasAnyLog = false;
+        Object.values(dayLogs).forEach(m => {
+          if (Object.values(m).some(Boolean)) hasAnyLog = true;
+        });
+
+        let btnClasses = 'shrink-0 w-14 py-2 px-1 rounded-xl border text-center transition flex flex-col items-center justify-center relative ';
+        if (isSelected) {
+          btnClasses += 'bg-teal-600 text-white border-teal-600 shadow-sm scale-105';
+        } else if (isToday) {
+          btnClasses += 'bg-teal-50 text-teal-900 border-teal-300 hover:bg-teal-100';
+        } else {
+          btnClasses += 'bg-slate-50 text-slate-700 border-slate-200/80 hover:bg-slate-100';
+        }
+
+        return `
+          <button onclick="selectDate('${dateStr}')" class="${btnClasses}">
+            <span class="text-[11px] font-semibold ${isSelected ? 'text-teal-50' : 'text-slate-500'}">দিন ${toBnSpan(dayNum)}</span>
+            <span class="text-base font-bold leading-snug my-0.5 bn-num">${toBn(d.getDate())}</span>
+            <span class="text-[11px] font-medium ${isSelected ? 'text-teal-100' : 'text-slate-500'}">${bnDaysShort[d.getDay()]}</span>
+            ${hasAnyLog ? `<span class="w-1.5 h-1.5 rounded-full mt-1 ${isSelected ? 'bg-amber-300' : 'bg-emerald-500'}"></span>` : `<span class="w-1.5 h-1.5 mt-1"></span>`}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderHeaderStats() {
+      const todayStr = getLocalTodayStr();
+      const isToday = state.selectedDate === todayStr;
+      const dayNum = getDayNumberFromStart(state.selectedDate);
+
+      // Selected date badge
+      const badge = document.getElementById('selectedDateBadge');
+      badge.innerHTML = isToday
+        ? styleBnNumbers(`আজ (${formatBnDateFull(state.selectedDate)}) • দিন ${toBn(dayNum)}`)
+        : styleBnNumbers(`${formatBnDateFull(state.selectedDate)} • দিন ${toBn(dayNum)}`);
+
+      // Calculate daily doses for selectedDate (excluding weekly shampoo unless checked)
+      let totalScheduledToday = 0;
+      let completedToday = 0;
+
+      MEDICINES.forEach(med => {
+        const isItraExpired = med.id === 'itranova' && dayNum > 7;
+        if (isItraExpired) return; // 7-day course finished
+
+        if (med.isWeekly) {
+          // Count weekly shampoo only if checked today
+          if (isDoseChecked(state.selectedDate, med.id, 'bath')) {
+            totalScheduledToday += 1;
+            completedToday += 1;
+          }
+        } else {
+          med.slots.forEach(slot => {
+            totalScheduledToday += 1;
+            if (isDoseChecked(state.selectedDate, med.id, slot.key)) {
+              completedToday += 1;
+            }
+          });
+        }
+      });
+
+      const pct = totalScheduledToday > 0 ? Math.round((completedToday / totalScheduledToday) * 100) : 0;
+      document.getElementById('dailyDoseCountText').innerHTML = styleBnNumbers(`${toBn(completedToday)} / ${toBn(totalScheduledToday)} ডোজ সম্পন্ন`);
+      document.getElementById('dailyPercentText').textContent = `${toBn(pct)}%`;
+      document.getElementById('dailyProgressBar').style.width = `${pct}%`;
+
+      // Follow-up countdown (1 month = Jan 6, 2027)
+      const todayObj = parseDate(todayStr);
+      const followupObj = parseDate(FOLLOWUP_DATE_STR);
+      const diffDays = Math.max(0, Math.ceil((followupObj - todayObj) / (1000 * 60 * 60 * 24)));
+      document.getElementById('followupDaysBadge').textContent = toBn(diffDays);
+      document.getElementById('followupCountdownText').innerHTML = diffDays === 0
+        ? 'আজকেই ফলো-আপ ভিজিটের দিন!'
+        : styleBnNumbers(`ফলো-আপের বাকি আছে ${toBn(diffDays)} দিন`);
+    }
+
+    function renderMedicineCards() {
+      const container = document.getElementById('medicineListContainer');
+      const dayNum = getDayNumberFromStart(state.selectedDate);
+
+      container.innerHTML = MEDICINES.map(med => {
+        const stats = getMedicineStats(med);
+        const isItraCompletedCourse = med.id === 'itranova' && dayNum > 7;
+
+        // Check if all slots for this med today are done
+        const allSlotsDoneToday = med.slots.every(s => isDoseChecked(state.selectedDate, med.id, s.key));
+
+        const slotButtonsHtml = med.slots.map(slot => {
+          const checked = isDoseChecked(state.selectedDate, med.id, slot.key);
+          return `
+            <button onclick="toggleDose('${med.id}', '${slot.key}')"
+              class="flex-1 min-w-[140px] py-2.5 px-3 rounded-xl border text-left transition flex items-center justify-between gap-2 active:scale-[0.98]
+              ${checked
+                ? 'bg-emerald-600 border-emerald-600 text-white shadow-xs'
+                : 'bg-slate-50 hover:bg-teal-50/60 border-slate-200 text-slate-800'}">
+              <div class="flex items-center gap-2.5">
+                <div class="w-5 h-5 rounded-md flex items-center justify-center border transition
+                  ${checked ? 'bg-white text-emerald-600 border-white' : 'bg-white border-slate-300 text-transparent'}">
+                  <i class="fa-solid fa-check text-xs"></i>
+                </div>
+                <span class="text-xs sm:text-sm font-semibold">${styleBnNumbers(slot.label)}</span>
+              </div>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded ${checked ? 'bg-emerald-700/70 text-white' : 'bg-slate-200/80 text-slate-600'}">
+                ${checked ? 'সম্পন্ন' : 'বাকি'}
+              </span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white rounded-2xl p-4 border ${allSlotsDoneToday ? 'border-emerald-300 bg-emerald-50/10' : 'border-slate-200/80'} shadow-sm transition">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 border border-teal-100 flex items-center justify-center shrink-0 mt-0.5">
+                  <i class="fa-solid ${med.icon} text-base"></i>
+                </div>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="text-base font-bold text-slate-900">${med.name}</h3>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                      ${med.type}
+                    </span>
+                    ${isItraCompletedCourse ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">${styleBnNumbers('৭ দিনের কোর্স সমাপ্ত')}</span>` : ''}
+                  </div>
+                  <p class="text-xs text-teal-800 font-semibold mt-0.5">${styleBnNumbers(med.scheduleText)}</p>
+                </div>
+              </div>
+
+              <!-- Day Counter Pill -->
+              <div class="text-right shrink-0">
+                <span class="inline-block text-xs font-bold text-slate-800 bg-slate-100 border border-slate-200/80 px-2.5 py-1 rounded-lg">
+                  ${med.isWeekly
+                    ? styleBnNumbers(`${toBn(stats.totalDosesTaken)} / ${toBn(stats.totalTargetDoses)} বার`)
+                    : styleBnNumbers(`${toBn(stats.daysWithAtLeastOneDose)} / ${toBn(med.totalDays)} দিন`)}
+                </span>
+              </div>
+            </div>
+
+            <!-- Instruction Note -->
+            <div class="mt-2.5 text-xs text-slate-700 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/60 flex items-start gap-2 leading-relaxed">
+              <i class="fa-solid fa-circle-info text-teal-600 mt-0.5 shrink-0"></i>
+              <span>${styleBnNumbers(med.instruction)}</span>
+            </div>
+
+            <!-- Dose Toggle Buttons -->
+            <div class="mt-3 flex flex-wrap gap-2">
+              ${slotButtonsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCourseSummary() {
+      const container = document.getElementById('courseSummaryContainer');
+      container.innerHTML = MEDICINES.map(med => {
+        const stats = getMedicineStats(med);
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="flex items-center justify-between mb-1.5 gap-2">
+              <div>
+                <h4 class="text-sm font-bold text-slate-900">${med.name}</h4>
+                <p class="text-[11px] text-slate-600">${med.purpose}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="text-sm font-bold text-teal-800">
+                  ${med.isWeekly
+                    ? styleBnNumbers(`মোট ${toBn(stats.totalDosesTaken)} বার ব্যবহৃত`)
+                    : styleBnNumbers(`${toBn(stats.daysWithAtLeastOneDose)} দিন খাওয়া/ব্যবহার হয়েছে`)}
+                </span>
+                <p class="text-[11px] text-slate-600">
+                  ${styleBnNumbers(`মোট ডোজ: ${toBn(stats.totalDosesTaken)} / ${toBn(stats.totalTargetDoses)} (${toBn(stats.percent)}%)`)}
+                </p>
+              </div>
+            </div>
+            <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+              <div class="bg-teal-600 h-full rounded-full transition-all duration-300" style="width: ${stats.percent}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Render History Log
+      const historyContainer = document.getElementById('historyLogContainer');
+      const sortedDates = Object.keys(state.logs).sort().reverse();
+      const rows = [];
+
+      sortedDates.forEach(dateStr => {
+        const dayLog = state.logs[dateStr];
+        const takenNames = [];
+        MEDICINES.forEach(med => {
+          const mLog = dayLog[med.id];
+          if (!mLog) return;
+          const activeSlots = med.slots.filter(s => mLog[s.key]).map(s => s.label);
+          if (activeSlots.length > 0) {
+            takenNames.push(`${med.name} (${activeSlots.join(', ')})`);
+          }
+        });
+
+        if (takenNames.length > 0) {
+          const dayNum = getDayNumberFromStart(dateStr);
+          rows.push(`
+            <div class="p-3 rounded-xl border border-slate-200/70 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+              <div>
+                <span class="text-xs font-bold text-teal-800">${styleBnNumbers(`${formatBnDateFull(dateStr)} (দিন ${toBn(dayNum)})`)}</span>
+                <p class="text-xs text-slate-700 mt-0.5">${styleBnNumbers(takenNames.join(' • '))}</p>
+              </div>
+              <button onclick="selectDate('${dateStr}'); switchTab('daily');" class="text-xs font-semibold text-teal-700 hover:underline self-start sm:self-center shrink-0">
+                দেখুন →
+              </button>
+            </div>
+          `);
+        }
+      });
+
+      historyContainer.innerHTML = rows.length > 0
+        ? rows.join('')
+        : `<p class="text-xs text-slate-500 text-center py-4">এখনো কোনো ডোজ রেকর্ড করা হয়নি।</p>`;
+    }
+
+    function renderAll() {
+      renderDateStrip();
+      renderHeaderStats();
+      renderMedicineCards();
+      renderCourseSummary();
+    }
+
+    // =========================================================================
+    // 6. NAVIGATION & INTERACTIONS
+    // =========================================================================
+    function selectDate(dateStr) {
+      state.selectedDate = dateStr;
+      renderAll();
+    }
+
+    function selectToday() {
+      state.selectedDate = getLocalTodayStr();
+      renderAll();
+      scrollToSelectedDate();
+    }
+
+    function scrollToSelectedDate() {
+      const strip = document.getElementById('dateStrip');
+      const dayIdx = getDayNumberFromStart(state.selectedDate) - 1;
+      if (strip && dayIdx >= 0) {
+        strip.scrollTo({ left: Math.max(0, (dayIdx - 2) * 64), behavior: 'smooth' });
+      }
+    }
+
+    function switchTab(tabName) {
+      const dailyView = document.getElementById('dailyView');
+      const summaryView = document.getElementById('summaryView');
+      const tabDailyBtn = document.getElementById('tabDailyBtn');
+      const tabSummaryBtn = document.getElementById('tabSummaryBtn');
+
+      if (tabName === 'daily') {
+        dailyView.classList.remove('hidden');
+        summaryView.classList.add('hidden');
+        tabDailyBtn.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-bold bg-white text-teal-700 shadow-sm transition flex items-center justify-center gap-2';
+        tabSummaryBtn.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-800 transition flex items-center justify-center gap-2';
+      } else {
+        dailyView.classList.add('hidden');
+        summaryView.classList.remove('hidden');
+        tabSummaryBtn.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-bold bg-white text-teal-700 shadow-sm transition flex items-center justify-center gap-2';
+        tabDailyBtn.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-800 transition flex items-center justify-center gap-2';
+        renderCourseSummary();
+      }
+    }
+
+    // =========================================================================
+    // 7. DOXIN 1-HOUR SLEEP COUNTDOWN TIMER
+    // =========================================================================
+    let timerInterval = null;
+
+    function updateTimerUI() {
+      const display = document.getElementById('timerDisplay');
+      const startBtn = document.getElementById('startTimerBtn');
+      const resetBtn = document.getElementById('resetTimerBtn');
+      const desc = document.getElementById('timerStatusDesc');
+      const card = document.getElementById('doxinTimerCard');
+
+      if (!state.timerEndTimestamp) {
+        display.classList.add('hidden');
+        resetBtn.classList.add('hidden');
+        startBtn.classList.remove('hidden');
+        card.className = 'bg-amber-50 border border-amber-200 rounded-2xl p-4 shadow-sm transition-all';
+        desc.innerHTML = 'রাতের <strong>Cap. Doxin 100 mg</strong> ভরা পেটে <span class="bn-num">১</span> গ্লাস পানি দিয়ে খাওয়ার পর অন্তত <span class="bn-num">১</span> ঘণ্টা পর ঘুমাতে যাবেন।';
+        return;
+      }
+
+      const remainingMs = state.timerEndTimestamp - Date.now();
+      if (remainingMs <= 0) {
+        // Timer finished!
+        clearInterval(timerInterval);
+        timerInterval = null;
+        state.timerEndTimestamp = null;
+        saveState();
+
+        display.classList.remove('hidden');
+        display.textContent = '00:00';
+        display.className = 'px-3 py-1.5 rounded-xl bg-emerald-700 text-white font-mono text-base font-bold';
+        startBtn.classList.add('hidden');
+        resetBtn.classList.remove('hidden');
+        card.className = 'bg-emerald-50 border border-emerald-300 rounded-2xl p-4 shadow-sm transition-all';
+        desc.innerHTML = '<strong><span class="bn-num">১</span> ঘণ্টা পূর্ণ হয়েছে!</strong> এখন আপনি নিশ্চিন্তে ঘুমাতে যেতে পারেন।';
+        showToast('১ ঘণ্টা পূর্ণ হয়েছে! এখন ঘুমাতে পারেন।');
+        return;
+      }
+
+      const totalSec = Math.ceil(remainingMs / 1000);
+      const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const secs = String(totalSec % 60).padStart(2, '0');
+
+      display.classList.remove('hidden');
+      display.textContent = `${mins}:${secs}`;
+      display.className = 'px-3 py-1.5 rounded-xl bg-amber-900 text-amber-50 font-mono text-base font-bold tracking-wider animate-pulse-soft';
+      startBtn.classList.add('hidden');
+      resetBtn.classList.remove('hidden');
+      desc.innerHTML = 'টাইমার চলছে... পুরো <span class="bn-num">১</span> ঘণ্টা শেষ না হওয়া পর্যন্ত শুয়ে পড়বেন না (সোজা হয়ে বসে বা হাঁটাচলা করুন)।';
+    }
+
+    function toggleDoxinTimer() {
+      state.timerEndTimestamp = Date.now() + (60 * 60 * 1000); // 60 minutes
+      saveState();
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(updateTimerUI, 1000);
+      updateTimerUI();
+      showToast('১ ঘণ্টার ঘুমানোর টাইমার চালু হয়েছে');
+    }
+
+    function resetDoxinTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+      state.timerEndTimestamp = null;
+      saveState();
+      updateTimerUI();
+      showToast('টাইমার বন্ধ করা হয়েছে');
+    }
+
+    // =========================================================================
+    // 8. MODAL, CLIPBOARD BACKUP & RESET
+    // =========================================================================
+    function openBackupModal() {
+      hideResetConfirm();
+      const modal = document.getElementById('backupModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBackupModal() {
+      const modal = document.getElementById('backupModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showResetConfirm() {
+      document.getElementById('resetConfirmArea').classList.add('hidden');
+      document.getElementById('resetActionArea').classList.remove('hidden');
+    }
+
+    function hideResetConfirm() {
+      document.getElementById('resetConfirmArea').classList.remove('hidden');
+      document.getElementById('resetActionArea').classList.add('hidden');
+    }
+
+    function performFullReset() {
+      state.logs = {};
+      state.timerEndTimestamp = null;
+      if (timerInterval) clearInterval(timerInterval);
+      saveState();
+      updateTimerUI();
+      renderAll();
+      closeBackupModal();
+      showToast('সব তথ্য রিসেট করা হয়েছে (৭ ডিসেম্বর থেকে নতুন শুরু)');
+    }
+
+    function copyBackupData() {
+      const textArea = document.createElement('textarea');
+      textArea.value = JSON.stringify(state.logs, null, 2);
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('ব্যাকআপ ডেটা ক্লিপবোর্ডে কপি হয়েছে!');
+      } catch (err) {
+        showToast('কপি করা সম্ভব হয়নি');
+      }
+      document.body.removeChild(textArea);
+    }
+
+    // Toast Helper
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toastNotification');
+      const msgEl = document.getElementById('toastMessage');
+      msgEl.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 9. INITIALIZE APP ON LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+      scrollToSelectedDate();
+
+      if (state.timerEndTimestamp) {
+        timerInterval = setInterval(updateTimerUI, 1000);
+        updateTimerUI();
+      }
+    });
+  </script>
+</body>
+</html>
